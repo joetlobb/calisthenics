@@ -2,8 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Beginner Calisthenics</title>
+
+    <!-- PWA: installable, fullscreen, iOS home screen -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#4a7c59" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Calisthenics" />
+    <link rel="apple-touch-icon" id="pwa-icon" href="/icon.svg" />
     <style>
       *,
       *::before,
@@ -39,7 +47,9 @@
         background: var(--bg);
         color: var(--text);
         min-height: 100vh;
-        padding: 22px 16px 80px;
+        padding: calc(22px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom));
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
       }
 
       .container {
@@ -2151,6 +2161,50 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && session) startSwTick();
       });
+
+      // ── PWA: service worker + canvas icon ──────────────────
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+
+      // Generate the home screen icon via canvas (avoids needing a PNG file)
+      (function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        // Background rounded rect
+        const r = 112;
+        ctx.beginPath();
+        ctx.moveTo(r, 0); ctx.lineTo(512 - r, 0);
+        ctx.quadraticCurveTo(512, 0, 512, r);
+        ctx.lineTo(512, 512 - r);
+        ctx.quadraticCurveTo(512, 512, 512 - r, 512);
+        ctx.lineTo(r, 512);
+        ctx.quadraticCurveTo(0, 512, 0, 512 - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fillStyle = "#4a7c59";
+        ctx.fill();
+        // White dumbbell: two circles + bar
+        ctx.fillStyle = "#ffffff";
+        const drawDisc = (x, y, rx, ry) => {
+          ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        };
+        drawDisc(130, 256, 52, 88);   // left disc
+        drawDisc(382, 256, 52, 88);   // right disc
+        ctx.fillRect(130, 226, 252, 60); // bar
+        ctx.fillStyle = "#4a7c59";
+        drawDisc(130, 256, 28, 64);   // left disc cutout
+        drawDisc(382, 256, 28, 64);   // right disc cutout
+        ctx.fillRect(158, 236, 196, 40); // bar cutout
+        const dataUrl = canvas.toDataURL("image/png");
+        document.getElementById("pwa-icon").href = dataUrl;
+        // Inject 192 icon for manifest
+        const l192 = document.createElement("link");
+        l192.rel = "icon"; l192.type = "image/png"; l192.sizes = "192x192"; l192.href = dataUrl;
+        document.head.appendChild(l192);
+      })();
     </script>
   </body>
 </html>

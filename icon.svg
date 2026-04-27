@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Rounded background -->
+  <rect width="512" height="512" rx="112" fill="#4a7c59"/>
+  <!-- Dumbbell: left disc -->
+  <ellipse cx="130" cy="256" rx="52" ry="88" fill="#fff"/>
+  <!-- Dumbbell: right disc -->
+  <ellipse cx="382" cy="256" rx="52" ry="88" fill="#fff"/>
+  <!-- Dumbbell: bar -->
+  <rect x="130" y="226" width="252" height="60" fill="#fff"/>
+  <!-- Dumbbell: inner left disc cutout -->
+  <ellipse cx="130" cy="256" rx="28" ry="64" fill="#4a7c59"/>
+  <!-- Dumbbell: inner right disc cutout -->
+  <ellipse cx="382" cy="256" rx="28" ry="64" fill="#4a7c59"/>
+  <!-- Dumbbell: inner bar cutout -->
+  <rect x="158" y="236" width="196" height="40" fill="#4a7c59"/>
+</svg>
